@@ -1,0 +1,68 @@
+using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Models;
+
+namespace WebApplication1.Controllers
+{
+    public class LeaveRequestController : Controller
+    {
+        HttpClient _httpClient;
+
+        public LeaveRequestController() {
+            _httpClient = new HttpClient();
+            _httpClient.BaseAddress = new Uri("http://localhost:5017/api/LeaveRequest/");
+            _httpClient.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+
+        }
+        
+        //get all
+        public async Task<IActionResult> Index()
+        {
+            var res = await _httpClient.GetAsync("");
+            res.EnsureSuccessStatusCode();
+            var data = await res.Content.ReadFromJsonAsync<List<LeaveRequest>>();
+            return View(data);
+        }
+
+        //Details
+        public async Task<IActionResult> Details(int id) {
+            var res = await _httpClient.GetAsync(""+id.ToString());
+            res.EnsureSuccessStatusCode();
+            var data = await res.Content.ReadFromJsonAsync<LeaveRequest>();
+            return View(data);
+        }
+
+        //Create
+        [HttpGet]
+        public IActionResult Create() {
+            return View();
+        }
+        [HttpPost,ActionName("Create")]
+        public async Task<IActionResult> CreateUser(LeaveRequest leaveRequest)
+        {
+            var res = await _httpClient.PostAsJsonAsync("",leaveRequest);
+            res.EnsureSuccessStatusCode();
+            return View(leaveRequest);
+
+        }
+
+        //Update 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var res = await _httpClient.GetAsync(""+id.ToString());
+            res.EnsureSuccessStatusCode();
+            var data = await res.Content.ReadFromJsonAsync<LeaveRequest>();
+            return View(data);
+        }
+
+        [HttpPost, ActionName("Edit")]
+        public async Task<IActionResult> CreateUser(int id,LeaveRequest leaveRequest)
+        {
+            leaveRequest.Id = id;
+            var res = await _httpClient.PutAsJsonAsync(id.ToString(),leaveRequest);
+            if (res.IsSuccessStatusCode) return RedirectToAction("Index");
+            return View(leaveRequest);
+        }
+
+    }
+}

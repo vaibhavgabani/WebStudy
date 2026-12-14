@@ -1,0 +1,139 @@
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.EntityFrameworkCore;
+using WebApplication3.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddDbContext<CUsersVboxuserDocumentsQue1MdfContext>(opection=>opection.UseSqlServer(builder.Configuration.GetConnectionString("connection")));
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+var summaries = new[]
+{
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
+
+app.MapGet("/weatherforecast", () =>
+{
+    var forecast = Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecast
+        (
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecast")
+.WithOpenApi();
+
+app.MapGet("/api/LeaveRequest", async (CUsersVboxuserDocumentsQue1MdfContext db) => {
+    return await db.LeaveRequests.ToListAsync();
+});
+
+
+app.MapGet("/api/LeaveRequest/{id}", async (int id,CUsersVboxuserDocumentsQue1MdfContext db) => {
+    var result = await db.LeaveRequests.FindAsync(id);
+    if (result == null) return Results.NotFound();
+    return Results.Ok(result);
+});
+
+app.MapPost("/api/LeaveRequest", async (LeaveRequest lr, CUsersVboxuserDocumentsQue1MdfContext db) => {
+    db.LeaveRequests.Add(lr);
+    await db.SaveChangesAsync();
+    return Results.Created($"/api/LeaveRequest/{lr.Id}",lr);
+});
+
+app.MapPut("/api/LeaveRequest/{id}" , async (int id,LeaveRequest input, CUsersVboxuserDocumentsQue1MdfContext db) => {
+    var result = await db.LeaveRequests.FindAsync(id);
+    if (result == null) return Results.NotFound();
+
+    result.DailySalary = input.DailySalary;
+    result.Dept = input.Dept;
+    result.EmployeeName = input.EmployeeName;
+    result.FromDate = input.FromDate;
+    result.IsApproved = input.IsApproved;
+    result.LeaveType = input.LeaveType;
+    result.TotalDays = input.TotalDays;
+    result.TotalDeduction = input.TotalDeduction;
+
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+
+app.MapDelete("/api/LeaveRequest/{id}", async (int id, CUsersVboxuserDocumentsQue1MdfContext db) => {
+    var result = await db.LeaveRequests.FindAsync(id);
+    if (result == null) return Results.NotFound();
+
+    db.LeaveRequests.Remove(result);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+// PUT /api/LeaveRequest/5/approve
+app.MapPut("/api/LeaveRequest/{id}/approve", async (int id, CUsersVboxuserDocumentsQue1MdfContext db) => {
+    var result = await db.LeaveRequests.FindAsync(id);     // 1. find the record
+    if (result == null) return Results.NotFound();
+
+    result.IsApproved = "Yes";                             // 2. change it
+
+    await db.SaveChangesAsync();                           // 3. save
+    return Results.Ok(result);
+});
+
+// GET /api/LeaveRequest/total
+app.MapGet("/api/LeaveRequest/total", async (CUsersVboxuserDocumentsQue1MdfContext db) => {
+    var list = await db.LeaveRequests.ToListAsync();       // 1. get all records
+
+    decimal total = 0;
+    foreach (var item in list)                             // 2. loop and calculate
+    {
+        total = total + Convert.ToDecimal(item.TotalDeduction);
+    }
+
+    return Results.Ok(total);                              // 3. return the result (nothing saved)
+});
+
+// GET /api/LeaveRequest/search?name=raj
+app.MapGet("/api/LeaveRequest/search", async (string? name, CUsersVboxuserDocumentsQue1MdfContext db) => {
+    if (string.IsNullOrWhiteSpace(name))
+        return Results.Ok(await db.LeaveRequests.ToListAsync());     // no text -> return all
+
+    var result = await db.LeaveRequests
+        .Where(x => x.EmployeeName != null && x.EmployeeName.Contains(name))
+        .ToListAsync();
+
+    return Results.Ok(result);
+});
+
+// POST /api/login     body: { "username": "admin", "password": "1234" }
+app.MapPost("/api/login", (LoginRequest login) => {
+    if (login.Username == "admin" && login.Password == "1234")
+    {
+        var token = Guid.NewGuid().ToString();                        // demo token
+        return Results.Ok(new { username = login.Username, token = token });
+    }
+    return Results.Unauthorized();                                    // 401
+});
+
+app.Run();
+
+internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+{
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}

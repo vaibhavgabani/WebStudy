@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    Hellow this is me
+    <table>
+        <tr>
+            <th>id</th>
+            <th>name</th>
+            <th>email</th>
+            <th>password</th>
+            <th>Detail</th>
+            <th>Delete</th>
+            <th>Edit</th>
+        </tr>
+       <% if (StudentData.length > 0) { %>
+    <% StudentData.forEach(student => { %>
+        <tr>
+            <td><%= student.id %></td>
+            <td><%= student.Name %></td>
+            <td><%= student.Email %></td>
+            <td><%= student.password %></td>
+            <td><a href="/StudentDetails/<%=student.id%>">Details</a></td>
+            <td><a href="/StudentDelete/<%=student.id%>">Delete</a></td>
+            <td><a href="/StudentEdit/<%=student.id%>">Edit</a></td>
+        </tr>
+    <% }) %>
+<% } else { %>
+    <tr>
+        <td colspan="4">No data are there</td>
+    </tr>
+<% } %>
+    </table>
+
+</body>
+</html>

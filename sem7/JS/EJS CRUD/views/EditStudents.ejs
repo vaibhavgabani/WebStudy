@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <table>
+        <tr>
+            <th>id</th>
+            <th>name</th>
+            <th>email</th>
+            <th>password</th>
+        </tr>
+        <tr>
+            <td><%=Studentrecord._id%></td>
+            <td><%=Studentrecord.Name%></td>
+            <td><%=Studentrecord.Email%></td>
+            <td><%=Studentrecord.password%></td>
+        </tr>
+    </table>
+    <form action="/StudentEdit" method="post">
+            id : <input type="text" name="_id" id="" value="<%=Studentrecord._id%>">
+            Name : <input type="text" name="Name" id="Name" value="<%=Studentrecord.Name%>">
+            Email : <input type="email" name="Email" id="Name" value="<%=Studentrecord.Email%>">
+            password : <input type="text" name="Password" id="Name" value="<%=Studentrecord.password%>">
+            <input type="submit" value="Submit">
+        </form>
+</body>
+</html>
